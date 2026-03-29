@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}GrievanceHub — College Grievance Portal{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sora: ['Sora', 'sans-serif'], mono: ['DM Mono', 'monospace'] },
+          colors: {
+            brand: { 50:'#eef2ff', 100:'#e0e7ff', 200:'#c7d2fe', 300:'#a5b4fc', 400:'#818cf8', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca', 800:'#3730a3', 900:'#312e81' },
+            surface: { DEFAULT:'#0f0f1a', card:'#16162a', border:'#2a2a4a', hover:'#1e1e35' },
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.5s ease-out forwards',
+            'slide-in': 'slideIn 0.3s ease-out forwards',
+            'pulse-soft': 'pulseSoft 2s infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity:'0', transform:'translateY(16px)' }, '100%': { opacity:'1', transform:'translateY(0)' } },
+            slideIn: { '0%': { opacity:'0', transform:'translateX(-10px)' }, '100%': { opacity:'1', transform:'translateX(0)' } },
+            pulseSoft: { '0%,100%': { opacity:'1' }, '50%': { opacity:'.6' } },
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Sora', sans-serif; background: #0f0f1a; color: #e2e8f0; }
+    .glass { background: rgba(22,22,42,0.8); backdrop-filter: blur(12px); border: 1px solid rgba(99,102,241,0.15); }
+    .gradient-text { background: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #f0abfc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .glow { box-shadow: 0 0 24px rgba(99,102,241,0.25); }
+    .status-badge { @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0f0f1a; } ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 3px; }
+    .priority-urgent { color: #f87171; } .priority-high { color: #fb923c; } .priority-medium { color: #facc15; } .priority-low { color: #4ade80; }
+    input, textarea, select { background: #16162a !important; border-color: #2a2a4a !important; color: #e2e8f0 !important; }
+    input:focus, textarea:focus, select:focus { border-color: #6366f1 !important; outline: none; box-shadow: 0 0 0 3px rgba(99,102,241,0.2) !important; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen">
+
+<!-- Navbar -->
+<nav class="sticky top-0 z-50 glass border-b border-surface-border">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center glow">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+        </div>
+        <span class="font-bold text-lg gradient-text">GrievanceHub</span>
+      </a>
+      <div class="hidden md:flex items-center gap-6">
+        <a href="/" class="text-sm text-slate-400 hover:text-white transition-colors">Home</a>
+        <a href="/track/" class="text-sm text-slate-400 hover:text-white transition-colors">Track</a>
+        {% if user.is_authenticated %}
+          <a href="/dashboard/" class="text-sm text-slate-400 hover:text-white transition-colors">Dashboard</a>
+          <a href="/submit/" class="text-sm bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-lg transition-all font-medium">New Grievance</a>
+          {% if user.profile.role in 'admin faculty' %}
+          <a href="/admin-panel/" class="text-sm text-slate-400 hover:text-white transition-colors">Admin</a>
+          {% endif %}
+          <div class="flex items-center gap-2 pl-2 border-l border-surface-border">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center text-xs font-bold">
+              {{ user.profile.avatar_initials|default:user.username.0|upper }}
+            </div>
+            <a href="/logout/" class="text-sm text-slate-500 hover:text-red-400 transition-colors">Logout</a>
+          </div>
+        {% else %}
+          <a href="/login/" class="text-sm text-slate-400 hover:text-white transition-colors">Login</a>
+          <a href="/register/" class="text-sm bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-lg transition-all font-medium">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+<div class="max-w-7xl mx-auto px-4 pt-4">
+  {% for message in messages %}
+  <div class="glass rounded-xl px-4 py-3 mb-2 flex items-center gap-3 {% if message.tags == 'error' %}border-red-500/30 text-red-300{% else %}border-green-500/30 text-green-300{% endif %} animate-fade-up">
+    <span class="text-sm">{{ message }}</span>
+    <button onclick="this.parentElement.remove()" class="ml-auto text-slate-500 hover:text-white">✕</button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<!-- AI Chatbot Button -->
+{% if user.is_authenticated %}
+<div id="chat-widget" class="fixed bottom-6 right-6 z-50">
+  <div id="chat-bubble" class="w-14 h-14 rounded-full bg-gradient-to-br from-brand-500 to-purple-500 flex items-center justify-center cursor-pointer shadow-2xl glow hover:scale-110 transition-transform" onclick="toggleChat()">
+    <svg class="w-6 h-6 text-white" id="chat-icon-open" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+    <svg class="w-6 h-6 text-white hidden" id="chat-icon-close" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+  </div>
+  <div id="chat-box" class="hidden absolute bottom-16 right-0 w-80 glass rounded-2xl shadow-2xl overflow-hidden border border-brand-500/30">
+    <div class="bg-gradient-to-r from-brand-700 to-purple-700 px-4 py-3 flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">🤖</div>
+      <div>
+        <div class="text-sm font-semibold text-white">GrievanceBot</div>
+        <div class="text-xs text-brand-200">AI-powered support</div>
+      </div>
+      <div class="ml-auto w-2 h-2 rounded-full bg-green-400 animate-pulse-soft"></div>
+    </div>
+    <div id="chat-messages" class="h-64 overflow-y-auto p-4 space-y-3">
+      <div class="flex gap-2">
+        <div class="w-6 h-6 rounded-full bg-brand-600 flex items-center justify-center text-xs flex-shrink-0">🤖</div>
+        <div class="bg-surface-card rounded-xl rounded-tl-none px-3 py-2 text-xs text-slate-300 max-w-xs">Hi! I'm GrievanceBot. How can I help you with your grievance today?</div>
+      </div>
+    </div>
+    <div class="p-3 border-t border-surface-border flex gap-2">
+      <input id="chat-input" type="text" placeholder="Type your message..." class="flex-1 rounded-lg text-xs px-3 py-2 border border-surface-border focus:outline-none"/>
+      <button onclick="sendChat()" class="w-8 h-8 rounded-lg bg-brand-600 hover:bg-brand-500 flex items-center justify-center transition-colors flex-shrink-0">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let chatHistory = [];
+function toggleChat() {
+  const box = document.getElementById('chat-box');
+  const open = document.getElementById('chat-icon-open');
+  const close = document.getElementById('chat-icon-close');
+  box.classList.toggle('hidden');
+  open.classList.toggle('hidden');
+  close.classList.toggle('hidden');
+}
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendMessage('user', msg);
+  chatHistory.push({ role: 'user', content: msg });
+  appendMessage('bot', '...', true);
+  try {
+    const res = await fetch('/api/ai-chat/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({ message: msg, history: chatHistory }),
+    });
+    const data = await res.json();
+    document.getElementById('typing-indicator')?.remove();
+    appendMessage('bot', data.reply);
+    chatHistory.push({ role: 'assistant', content: data.reply });
+  } catch { document.getElementById('typing-indicator')?.remove(); appendMessage('bot', 'Error connecting.'); }
+}
+function appendMessage(role, text, isTyping = false) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'flex gap-2 ' + (role === 'user' ? 'flex-row-reverse' : '');
+  if (isTyping) div.id = 'typing-indicator';
+  div.innerHTML = role === 'user'
+    ? `<div class="bg-brand-600 rounded-xl rounded-tr-none px-3 py-2 text-xs text-white max-w-xs">${text}</div>`
+    : `<div class="w-6 h-6 rounded-full bg-brand-600 flex items-center justify-center text-xs flex-shrink-0">🤖</div><div class="bg-surface-card rounded-xl rounded-tl-none px-3 py-2 text-xs text-slate-300 max-w-xs">${text}</div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+function getCookie(name) {
+  let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+  return v ? v[2] : null;
+}
+</script>
+{% endif %}
+
+</body>
+</html>

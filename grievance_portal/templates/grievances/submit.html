@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}Submit Grievance — GrievanceHub{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-12">
+  <div class="mb-8 animate-fade-up">
+    <div class="text-xs text-brand-400 font-mono mb-2">// NEW SUBMISSION</div>
+    <h1 class="text-3xl font-bold">Submit a <span class="gradient-text">Grievance</span></h1>
+    <p class="text-slate-500 mt-2 text-sm">Our AI will analyze your grievance and assign the right priority automatically.</p>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="space-y-6">
+    {% csrf_token %}
+
+    <!-- Title -->
+    <div class="glass rounded-2xl p-6 animate-fade-up" style="animation-delay:0.1s">
+      <label class="block text-sm font-semibold text-slate-300 mb-2">Grievance Title <span class="text-red-400">*</span></label>
+      <input type="text" name="title" id="title-input" required maxlength="200"
+        class="w-full rounded-xl px-4 py-3 border text-sm transition-all"
+        placeholder="Brief title describing your issue..."/>
+    </div>
+
+    <!-- Description -->
+    <div class="glass rounded-2xl p-6 animate-fade-up" style="animation-delay:0.15s">
+      <label class="block text-sm font-semibold text-slate-300 mb-2">Detailed Description <span class="text-red-400">*</span></label>
+      <textarea name="description" id="desc-input" required rows="6"
+        class="w-full rounded-xl px-4 py-3 border text-sm transition-all resize-none"
+        placeholder="Describe your issue in detail. Include dates, names (if relevant), and what outcome you expect..."></textarea>
+      <div class="text-right text-xs text-slate-600 mt-1" id="char-count">0 characters</div>
+    </div>
+
+    <!-- AI Analysis Box -->
+    <div id="ai-analysis" class="glass rounded-2xl p-6 border border-brand-500/30 hidden animate-fade-up">
+      <div class="flex items-center gap-2 mb-4">
+        <div class="w-6 h-6 rounded-full bg-brand-600 flex items-center justify-center text-xs">🤖</div>
+        <span class="text-sm font-semibold text-brand-300">AI Analysis</span>
+        <div id="ai-loading" class="w-4 h-4 border-2 border-brand-500 border-t-transparent rounded-full animate-spin ml-2 hidden"></div>
+      </div>
+      <div id="ai-summary" class="text-sm text-slate-300 mb-3"></div>
+      <div class="grid grid-cols-3 gap-4 text-xs">
+        <div>
+          <div class="text-slate-500 mb-1">Suggested Priority</div>
+          <div id="ai-priority" class="font-semibold capitalize"></div>
+        </div>
+        <div>
+          <div class="text-slate-500 mb-1">Est. Resolution</div>
+          <div id="ai-resolution" class="font-semibold text-slate-300"></div>
+        </div>
+        <div>
+          <div class="text-slate-500 mb-1">Category Match</div>
+          <div id="ai-category" class="font-semibold text-slate-300 capitalize"></div>
+        </div>
+      </div>
+      <div id="ai-suggestions" class="mt-4 space-y-1"></div>
+    </div>
+
+    <!-- Category & Department -->
+    <div class="grid grid-cols-2 gap-4 animate-fade-up" style="animation-delay:0.2s">
+      <div class="glass rounded-2xl p-6">
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Category <span class="text-red-400">*</span></label>
+        <select name="category" required class="w-full rounded-xl px-4 py-3 border text-sm">
+          <option value="">-- Select Category --</option>
+          <option value="academic">📚 Academic</option>
+          <option value="hostel">🏠 Hostel</option>
+          <option value="fee">💰 Fee & Finance</option>
+          <option value="ragging">🛡️ Anti-Ragging</option>
+          <option value="infrastructure">🏗️ Infrastructure</option>
+          <option value="examination">📝 Examination</option>
+          <option value="placement">💼 Placement</option>
+          <option value="library">📖 Library</option>
+          <option value="sports">⚽ Sports & Recreation</option>
+          <option value="other">❓ Other</option>
+        </select>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <label class="block text-sm font-semibold text-slate-300 mb-2">Department</label>
+        <select name="department" class="w-full rounded-xl px-4 py-3 border text-sm">
+          <option value="">-- Select Department --</option>
+          <option value="">MCA</option>
+          <option value="">B.Tech</option>
+          {% for dept in departments %}
+          <option value="{{ dept.id }}">{{ dept.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="glass rounded-2xl p-6 animate-fade-up" style="animation-delay:0.25s">
+      <div class="flex flex-wrap gap-6">
+        <div class="flex items-center gap-3">
+          <input type="checkbox" name="is_anonymous" id="anon" class="w-5 h-5 rounded accent-brand-500"/>
+          <div>
+            <label for="anon" class="text-sm font-medium text-slate-300">Submit Anonymously</label>
+            <p class="text-xs text-slate-600">Your identity will not be disclosed</p>
+          </div>
+        </div>
+        <div class="flex-1 min-w-48">
+          <label class="block text-sm font-semibold text-slate-300 mb-2">Attachment (optional)</label>
+          <input type="file" name="attachment" class="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-900 file:text-brand-300 hover:file:bg-brand-800 transition-all"/>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="w-full bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white py-4 rounded-xl font-semibold text-base transition-all glow hover:scale-[1.02] animate-fade-up" style="animation-delay:0.3s">
+      🚀 Submit Grievance with AI Analysis
+    </button>
+  </form>
+</div>
+
+<script>
+let analysisTimer = null;
+const titleInput = document.getElementById('title-input');
+const descInput = document.getElementById('desc-input');
+const aiBox = document.getElementById('ai-analysis');
+const aiLoading = document.getElementById('ai-loading');
+const charCount = document.getElementById('char-count');
+
+descInput.addEventListener('input', () => {
+  charCount.textContent = descInput.value.length + ' characters';
+  clearTimeout(analysisTimer);
+  if (descInput.value.length > 20 || titleInput.value.length > 5) {
+    analysisTimer = setTimeout(runAIAnalysis, 1200);
+  }
+});
+titleInput.addEventListener('input', () => {
+  clearTimeout(analysisTimer);
+  if (descInput.value.length > 10) {
+    analysisTimer = setTimeout(runAIAnalysis, 1200);
+  }
+});
+
+async function runAIAnalysis() {
+  const title = titleInput.value.trim();
+  const desc = descInput.value.trim();
+  if (title.length < 5 && desc.length < 10) return;
+  aiBox.classList.remove('hidden');
+  aiLoading.classList.remove('hidden');
+  document.getElementById('ai-summary').textContent = 'Analyzing your grievance...';
+  try {
+    const res = await fetch('/api/ai-analyze/', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json','X-CSRFToken': getCookie('csrftoken')},
+      body: JSON.stringify({ title, description: desc }),
+    });
+    const data = await res.json();
+    aiLoading.classList.add('hidden');
+    document.getElementById('ai-summary').textContent = data.summary || '';
+    const priorityEl = document.getElementById('ai-priority');
+    priorityEl.textContent = (data.priority || 'medium').toUpperCase();
+    priorityEl.className = 'font-semibold capitalize priority-' + (data.priority || 'medium');
+    document.getElementById('ai-resolution').textContent = data.estimated_resolution || '—';
+    document.getElementById('ai-category').textContent = data.suggested_category || '—';
+    const sugg = document.getElementById('ai-suggestions');
+    sugg.innerHTML = '';
+    if (data.suggestions && data.suggestions.length) {
+      sugg.innerHTML = '<div class="text-xs text-slate-500 mb-2 font-semibold">💡 Suggestions:</div>' +
+        data.suggestions.map(s => `<div class="text-xs text-slate-400 flex gap-2"><span>→</span><span>${s}</span></div>`).join('');
+    }
+  } catch { aiLoading.classList.add('hidden'); }
+}
+function getCookie(name) { let v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)'); return v ? v[2] : null; }
+</script>
+{% endblock %}

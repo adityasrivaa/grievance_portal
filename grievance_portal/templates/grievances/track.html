@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}Track Grievance — GrievanceHub{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-20 text-center">
+  <div class="text-5xl mb-6">🔍</div>
+  <h1 class="text-3xl font-bold mb-3">Track Your <span class="gradient-text">Grievance</span></h1>
+  <p class="text-slate-500 mb-8 text-sm">Enter your ticket ID to check the current status of your grievance.</p>
+  <form method="POST" class="flex gap-3">
+    {% csrf_token %}
+    <input type="text" name="ticket_id" placeholder="e.g. GRV1234567"
+      class="flex-1 rounded-xl px-5 py-3 border text-sm font-mono uppercase"
+      value="{{ request.POST.ticket_id|default:'' }}"/>
+    <button type="submit" class="bg-brand-600 hover:bg-brand-500 text-white px-6 py-3 rounded-xl font-medium text-sm transition-all">Track</button>
+  </form>
+
+  {% if grievance %}
+  <div class="mt-8 glass rounded-2xl p-6 text-left animate-fade-up">
+    <div class="flex items-center justify-between mb-4">
+      <span class="font-mono text-brand-400 text-sm">{{ grievance.ticket_id }}</span>
+      <span class="status-badge
+        {% if grievance.status == 'resolved' %}bg-green-900/40 text-green-400
+        {% elif grievance.status == 'in_progress' %}bg-orange-900/40 text-orange-400
+        {% elif grievance.status == 'under_review' %}bg-yellow-900/40 text-yellow-400
+        {% elif grievance.status == 'rejected' %}bg-red-900/40 text-red-400
+        {% else %}bg-blue-900/40 text-blue-400{% endif %}">
+        {{ grievance.get_status_display }}
+      </span>
+    </div>
+    <h3 class="font-semibold text-white mb-2">{{ grievance.title }}</h3>
+    <div class="text-xs text-slate-500">Submitted {{ grievance.created_at|date:"d M Y" }} · <span class="capitalize">{{ grievance.category }}</span> · <span class="priority-{{ grievance.priority }} font-semibold uppercase">{{ grievance.priority }}</span></div>
+    {% if grievance.ai_summary %}<p class="text-sm text-slate-400 mt-3 border-t border-surface-border pt-3">{{ grievance.ai_summary }}</p>{% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

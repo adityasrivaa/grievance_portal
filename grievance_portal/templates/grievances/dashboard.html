@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — GrievanceHub{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-8 animate-fade-up">
+    <div>
+      <div class="text-xs text-brand-400 font-mono mb-1">// DASHBOARD</div>
+      <h1 class="text-2xl font-bold">Welcome back, <span class="gradient-text">{{ user.get_full_name|default:user.username }}</span></h1>
+      {% if user.profile %}<p class="text-slate-500 text-sm mt-1 capitalize">{{ user.profile.role }} · {{ user.profile.department }}</p>{% endif %}
+    </div>
+    <a href="/submit/" class="bg-brand-600 hover:bg-brand-500 text-white px-5 py-2.5 rounded-xl font-medium text-sm transition-all glow">+ New Grievance</a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    {% for key, val in stats.items %}
+    <div class="glass rounded-2xl p-5 animate-fade-up hover:border-brand-500/30 transition-all">
+      <div class="text-2xl font-bold gradient-text">{{ val }}</div>
+      <div class="text-xs text-slate-500 mt-1 capitalize">{{ key|title }}</div>
+    </div>
+    {% endfor %}
+    {% if is_admin %}
+    <div class="glass rounded-2xl p-5 animate-fade-up hover:border-red-500/30 transition-all">
+      <div class="text-2xl font-bold text-red-400">{{ stats.urgent|default:0 }}</div>
+      <div class="text-xs text-slate-500 mt-1">Urgent Cases</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Grievances Table -->
+  <div class="glass rounded-2xl overflow-hidden animate-fade-up" style="animation-delay:0.2s">
+    <div class="px-6 py-4 border-b border-surface-border flex items-center justify-between">
+      <h2 class="font-semibold">{% if is_admin %}All Grievances{% else %}My Grievances{% endif %}</h2>
+      {% if is_admin %}<a href="/admin-panel/" class="text-xs text-brand-400 hover:text-brand-300">Full Admin Panel →</a>{% endif %}
+    </div>
+    {% if grievances %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-surface-border text-xs text-slate-500 uppercase tracking-wide">
+            <th class="text-left px-6 py-3">Ticket</th>
+            <th class="text-left px-6 py-3">Title</th>
+            <th class="text-left px-6 py-3">Category</th>
+            <th class="text-left px-6 py-3">Priority</th>
+            <th class="text-left px-6 py-3">Status</th>
+            <th class="text-left px-6 py-3">Date</th>
+            <th class="px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for g in grievances %}
+          <tr class="border-b border-surface-border/50 hover:bg-surface-hover transition-colors">
+            <td class="px-6 py-4 font-mono text-xs text-brand-400">{{ g.ticket_id }}</td>
+            <td class="px-6 py-4 font-medium text-slate-200 max-w-xs truncate">{{ g.title }}</td>
+            <td class="px-6 py-4 text-xs capitalize text-slate-400">{{ g.category }}</td>
+            <td class="px-6 py-4">
+              <span class="priority-{{ g.priority }} text-xs font-semibold uppercase">{{ g.priority }}</span>
+            </td>
+            <td class="px-6 py-4">
+              <span class="status-badge
+                {% if g.status == 'resolved' %}bg-green-900/40 text-green-400
+                {% elif g.status == 'in_progress' %}bg-orange-900/40 text-orange-400
+                {% elif g.status == 'under_review' %}bg-yellow-900/40 text-yellow-400
+                {% elif g.status == 'rejected' %}bg-red-900/40 text-red-400
+                {% elif g.status == 'closed' %}bg-gray-900/40 text-gray-400
+                {% else %}bg-blue-900/40 text-blue-400{% endif %}">
+                {{ g.get_status_display }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-xs text-slate-500">{{ g.created_at|date:"d M Y" }}</td>
+            <td class="px-6 py-4">
+              <a href="/grievance/{{ g.pk }}/" class="text-xs text-brand-400 hover:text-brand-300 transition-colors">View →</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-16">
+      <div class="text-4xl mb-4">📋</div>
+      <p class="text-slate-500">No grievances found.</p>
+      <a href="/submit/" class="mt-4 inline-block text-brand-400 hover:text-brand-300 text-sm">Submit your first grievance →</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

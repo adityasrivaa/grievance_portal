@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}GrievanceHub — College Grievance Portal{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-br from-brand-900/40 via-purple-900/20 to-transparent"></div>
+  <div class="absolute top-20 left-1/4 w-64 h-64 bg-brand-600/10 rounded-full blur-3xl"></div>
+  <div class="absolute top-40 right-1/4 w-96 h-96 bg-purple-600/10 rounded-full blur-3xl"></div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
+    <div class="inline-flex items-center gap-2 glass px-4 py-2 rounded-full text-xs text-brand-300 mb-8 animate-fade-up">
+      <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse-soft"></span>
+      AI-Powered Grievance Management System
+    </div>
+    <h1 class="text-5xl sm:text-7xl font-extrabold mb-6 animate-fade-up leading-tight" style="animation-delay:0.1s">
+      Your Voice,<br/><span class="gradient-text">Heard & Resolved</span>
+    </h1>
+    <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-10 animate-fade-up" style="animation-delay:0.2s">
+      Submit grievances, track resolutions, and get AI-powered support. A transparent system built for every student and faculty member.
+    </p>
+    <div class="flex flex-wrap gap-4 justify-center animate-fade-up" style="animation-delay:0.3s">
+      {% if user.is_authenticated %}
+        <a href="/submit/" class="bg-brand-600 hover:bg-brand-500 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all glow hover:scale-105">Submit Grievance</a>
+        <a href="/dashboard/" class="glass hover:bg-surface-hover text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all">My Dashboard</a>
+      {% else %}
+        <a href="/register/" class="bg-brand-600 hover:bg-brand-500 text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all glow hover:scale-105">Get Started</a>
+        <a href="/track/" class="glass hover:bg-surface-hover text-white px-8 py-4 rounded-xl font-semibold text-lg transition-all">Track Grievance</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="max-w-7xl mx-auto px-4 py-12">
+  <div class="grid grid-cols-3 gap-6">
+    {% for label, value, icon in stats_list %}
+    <div class="glass rounded-2xl p-6 text-center hover:border-brand-500/30 transition-all animate-fade-up">
+      <div class="text-3xl mb-2">{{ icon }}</div>
+      <div class="text-3xl font-bold gradient-text">{{ value }}</div>
+      <div class="text-sm text-slate-500 mt-1">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Features -->
+<section class="max-w-7xl mx-auto px-4 py-16">
+  <div class="text-center mb-12">
+    <h2 class="text-3xl font-bold mb-3">Why <span class="gradient-text">GrievanceHub</span>?</h2>
+    <p class="text-slate-500">Built with AI to make every grievance matter</p>
+  </div>
+  <div class="grid md:grid-cols-3 gap-6">
+    {% for feature in features %}
+    <div class="glass rounded-2xl p-6 hover:border-brand-500/40 transition-all hover:-translate-y-1 group">
+      <div class="w-12 h-12 rounded-xl bg-brand-900/60 flex items-center justify-center text-2xl mb-4 group-hover:scale-110 transition-transform">{{ feature.icon }}</div>
+      <h3 class="font-semibold text-white mb-2">{{ feature.title }}</h3>
+      <p class="text-sm text-slate-500">{{ feature.desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="max-w-7xl mx-auto px-4 py-12 mb-16">
+  <h2 class="text-2xl font-bold mb-8 text-center">Grievance <span class="gradient-text">Categories</span></h2>
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    {% for cat in categories %}
+    <div class="glass rounded-xl p-4 text-center hover:border-brand-500/40 transition-all cursor-pointer hover:-translate-y-1">
+      <div class="text-2xl mb-2">{{ cat.icon }}</div>
+      <div class="text-xs text-slate-400 font-medium">{{ cat.name }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}
